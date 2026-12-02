@@ -31,33 +31,17 @@ curl -i -X PATCH localhost:3000/pedidos/1/status \
 
 ---
 
-## Requisições de Autenticação (8 testes)
+## Login (Aula 24)
 
 | # | Requisição | Esperado | Deu certo? |
 |---|---|---|---|
-| 12 | `POST /auth/cadastro` com nome, e-mail e senha válidos | 201, usuário criado (sem retornar a senha) | sim |
-| 13 | `POST /auth/cadastro` com e-mail já cadastrado | 400 ou 409, erro de e-mail duplicado | sim |
-| 14 | `POST /auth/cadastro` faltando campo obrigatório (ex: sem senha) | 400, erro de validação | sim |
-| 15 | `POST /auth/login` com e-mail e senha corretos | 200, retorna o token JWT | sim |
-| 16 | `POST /auth/login` com senha errada | 401, e-mail ou senha inválidos | sim |
-| 17 | `POST /auth/login` com e-mail que não existe | 401, e-mail ou senha inválidos | sim |
-| 18 | `GET /auth/eu` sem enviar o token | 401, token não informado | sim |
-| 19 | `GET /auth/eu` enviando o token válido no Header `Authorization` | 200, dados do usuário logado | sim |
-
-### Comandos usados nos testes de autenticação
-
-    # 1. Cadastrar usuário
-    curl -i -X POST localhost:3000/auth/cadastro \
-      -H "Content-Type: application/json" \
-      -d '{"nome":"Joana","email":"joana@email.com","senha":"123456"}'
-
-    # 2. Fazer login (copie o token retornado)
-    curl -i -X POST localhost:3000/auth/login \
-      -H "Content-Type: application/json" \
-      -d '{"email":"joana@email.com","senha":"123456"}'
-
-    # 3. Acessar rota protegida com o token
-    curl -i localhost:3000/auth/eu \
-      -H "Authorization: Bearer SEU_TOKEN_AQUI"
+| L1 | POST /auth/cadastro com Joana, senha acaraje123 | 201, perfil cliente, sem senha | sim |
+| L2 | o mesmo cadastro de novo | 400, e-mail já cadastrado | sim |
+| L3 | cadastro com "perfil": "admin" no corpo | 201, perfil cliente | sim |
+| L4 | cadastro com a senha 123 | 400, pelo menos 8 caracteres | sim |
+| L5 | POST /auth/login com a senha certa | 200, token | sim |
+| L6 | POST /auth/login com a senha errada | 401, e-mail ou senha inválidos | sim |
+| L7 | GET /auth/eu sem token | 401, faça login para continuar | sim |
+| L8 | GET /auth/eu com o token | 200, Joana sem a senha | sim |
 
 
