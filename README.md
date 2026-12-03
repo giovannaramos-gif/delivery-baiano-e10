@@ -56,3 +56,12 @@ Pelo psql (SQL Shell, no Windows), as barras do caminho são `/`:
 \c delivery
 \i 'D:/projetos/delivery-baiano-e10/db/schema.sql'
 \i 'D:/projetos/delivery-baiano-e10/db/seed.sql'
+
+## Configuração (.env)
+
+O segredo que assina o token do login fica no `.env`, que não vai para o Git.
+Na primeira vez, em cada máquina, na pasta do repositório:
+
+```bash
+cp .env.example .env
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
