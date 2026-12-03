@@ -5,8 +5,8 @@ import { validarCadastro, validarLogin } from "../middlewares/validar.js";
 
 const rotas = Router();
 
-rotas.post("/auth/cadastro", controller.cadastro);
-rotas.post("/auth/login", controller.login);
+rotas.post("/auth/cadastro", validarCadastro, controller.cadastro);
+rotas.post("/auth/login", validarLogin, controller.login);
 rotas.get("/auth/eu", autenticar, controller.eu); // só com token
 rotas.post("/auth/cadastro", validarCadastro, controller.cadastro);
 rotas.post("/auth/login", validarLogin, controller.login);

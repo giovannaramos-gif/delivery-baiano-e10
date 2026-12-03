@@ -1,74 +1,43 @@
-// src/middlewares/validar.js - confere o corpo antes de chegar no controller
-import { ErroValidacao, ErroNaoAutenticado } from "../erros.js";
-
-const NOME = /^[\p{L} '.-]{2,80}$/u;
-const EMAIL = /^[\w.+-]{1,64}@[\w-]+(\.[\w-]+)+$/;
-const TELEFONE = /^\d{10,11}$/;
-
-function texto(valor) {
-  return typeof valor === "string" ? valor.trim() : "";
-}
+// src/middlewares/validar.js - valida campos obrigatórios e tipos antes dos controllers
+import { ErroValidacao } from "../erros.js";
 
 export function validarCadastro(req, res, next) {
-  const corpo = req.body ?? {};
-  const nome = texto(corpo.nome);
-  const email = texto(corpo.email).toLowerCase();
-  const telefone = texto(corpo.telefone).replace(/[\s().-]/g, "");
-
-  if (!NOME.test(nome)) {
-    throw new ErroValidacao("nome inválido: só letras, de 2 a 80");
+  const { nome, email, senha } = req.body ?? {};
+  if (typeof nome !== "string" || nome.trim().length < 2) {
+    throw new ErroValidacao("nome é obrigatório (mínimo 2 caracteres)");
   }
-  if (!EMAIL.test(email) || email.length > 120) {
+  if (typeof email !== "string" || !email.includes("@")) {
     throw new ErroValidacao("e-mail inválido");
   }
-  if (telefone && !TELEFONE.test(telefone)) {
-    throw new ErroValidacao("telefone inválido: DDD e número, só dígitos");
+  if (typeof senha !== "string" || senha.length < 8) {
+    throw new ErroValidacao("a senha precisa de pelo menos 8 caracteres");
   }
-  if (typeof corpo.senha !== "string" || corpo.senha.length > 72) {
-    throw new ErroValidacao("a senha precisa ser um texto de até 72 caracteres");
-  }
-
-  req.body = { nome, email, telefone: telefone || undefined, senha: corpo.senha };
   next();
 }
 
 export function validarLogin(req, res, next) {
-  const corpo = req.body ?? {};
-  const email = texto(corpo.email).toLowerCase();
-  const senha = typeof corpo.senha === "string" ? corpo.senha : "";
-
-  if (!email || !senha || senha.length > 72) {
-    throw new ErroNaoAutenticado("e-mail ou senha inválidos");
+  const { email, senha } = req.body ?? {};
+  if (typeof email !== "string" || !email.trim() || typeof senha !== "string" || !senha) {
+    throw new ErroValidacao("informe e-mail e senha");
   }
-
-  req.body = { email, senha };
   next();
 }
 
 export function validarPedido(req, res, next) {
-  const corpo = req.body ?? {};
-  const cliente = texto(corpo.cliente);
-  const bairro = texto(corpo.bairro);
-  const { hora, itens } = corpo;
-
-  if (!NOME.test(cliente)) {
-    throw new ErroValidacao("nome do cliente inválido: só letras, de 2 a 80");
+  const { cliente, bairro, itens } = req.body ?? {};
+  if (typeof cliente !== "string" || !cliente.trim()) {
+    throw new ErroValidacao("informe o nome do cliente");
   }
-  if (!bairro || bairro.length > 40) {
-    throw new ErroValidacao("informe o bairro");
+  if (typeof bairro !== "string" || !bairro.trim()) {
+    throw new ErroValidacao("informe o bairro de entrega");
   }
-  if (!Number.isInteger(hora) || hora < 0 || hora > 23) {
-    throw new ErroValidacao("hora inválida: um número inteiro de 0 a 23");
-  }
-  if (!Array.isArray(itens) || itens.length < 1 || itens.length > 20) {
-    throw new ErroValidacao("o pedido precisa de 1 a 20 itens");
+  if (!Array.isArray(itens) || itens.length === 0) {
+    throw new ErroValidacao("o pedido precisa de pelo menos um item");
   }
   for (const item of itens) {
-    if (!Number.isInteger(item?.id) || !Number.isInteger(item?.qtd) || item.qtd < 1 || item.qtd > 50) {
-      throw new ErroValidacao("cada item precisa de id e qtd inteiros, qtd de 1 a 50");
+    if (!Number.isInteger(Number(item.id)) || !Number.isInteger(Number(item.qtd)) || Number(item.qtd) <= 0) {
+      throw new ErroValidacao("cada item precisa de id e quantidade inteira positiva");
     }
   }
-
-  req.body = { cliente, bairro, hora, itens: itens.map(({ id, qtd }) => ({ id, qtd })) };
   next();
 }
