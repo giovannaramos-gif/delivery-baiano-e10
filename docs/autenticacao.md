@@ -1,21 +1,24 @@
-# Autenticação e Segurança
+Respostas — Júlio César
 
-## 1 Qual a diferença entre hash e criptografia?
+1. Qual é a diferença entre hash e criptografia?
 
-A principal diferença é que a criptografia tem volta, e o hash não tem. A criptografia funciona como um cofre: ela embaralha a informação usando uma chave para que apenas quem tem a chave certa consiga destrancar e ler todo o conteúdo original depois. E já no hash, é uma via de mão única:ele transforma um dado em um código único e embaralhada, mas não existe uma chave ou fórmula para reverter esse código e descobrir o que era antes.
+A criptografia permite transformar uma informação em um formato protegido, que pode ser recuperado com a chave correta. Já o hash funciona de maneira diferente: ele cria um código a partir de uma informação, mas não permite retornar ao conteúdo original. É muito utilizado para verificar a integridade dos dados.
 
-## 2 Por que a senha não fica guardada como texto, nem criptografada?
+2. Por que as senhas não devem ser armazenadas em texto puro ou criptografadas?
 
-Se a senha não ficar salva em texto puro e o banco de dados vazar, qualquer invasor lê todas as senhas na mesma da hora. Se ela ficar criptografada, o sistema precisa guardar a chave e descriptografar - se o invasor roubar o banco e essa chave, ele também descobre tudo (além de os próprios donos do sistema poderem ver a senha dos usuários). Por isso usamos hash : Pois, ninguém consegue recuperar a senha original, e o sistema só precisa comparar se o hash da senha digitada no login bate com o hash salvo.
+Porque, em caso de invasão ao banco de dados, as senhas poderiam ficar expostas. Se estivessem apenas criptografadas, o vazamento da chave também colocaria todas elas em risco. Por isso, o sistema armazena o hash da senha e o utiliza para conferir se a senha digitada pelo usuário está correta.
 
-## 3  O que o salt resolve?
+3. Qual é a função do salt?
 
-O salt (Um texto aleatório misturado a senha antes de gerar o hash) resolve dois problemas:
+O salt é um valor aleatório acrescentado à senha antes de gerar o hash. Ele serve para evitar que senhas iguais produzam resultados iguais, dificultando ataques que utilizam tabelas de hashes já conhecidos e aumentando a proteção das senhas armazenadas.
 
-1 -Senhas iguais com códigos diferentes: Se duas pessoas usarem a senha "12345678", o salt garante que os hashes salvos no banco sejam totalmente diferentes, escondendo que elas usam a mesma senha.
+4. Quais informações podem estar no token e quais devem ser evitadas?
 
-2 - Proteção contra Rainbow Tables : Impede que invasores usem tabelas gigantes com hashes já pré-calculados de senhas comuns para descobrir a senha rapidamente.
+O token pode conter informações necessárias para identificar o usuário e controlar seu acesso, como o ID, o tipo de perfil e a data de expiração. Informações confidenciais, como senhas, CPF, telefone e endereço, não devem ser incluídas, pois o conteúdo de um JWT pode ser decodificado e visualizado por terceiros.
 
+5. Por que o sistema não informa se o erro foi no e-mail ou na senha?
+
+Essa medida serve para aumentar a segurança da aplicação. Se o sistema informar que apenas a senha está errada, poderá confirmar que determinado e-mail possui cadastro. Por isso, o ideal é apresentar uma mensagem única, como “e-mail ou senha incorretos”, dificultando a identificação de contas por pessoas mal-intencionadas.
 ## 4 O que vai e o que nunca vai dentro do token?
 Respostasposta
 O que vai - Dados básicos para identificar o usuário e controlar a sessão, como o ID do usuário, nome, e-mail, permissões (ex: se é admin ou cliente) e o tempo de expiração do token.
