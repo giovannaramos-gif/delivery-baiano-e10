@@ -25,3 +25,18 @@ O que nunca vai - Dados sensíveis, ou secretos, como senhas, CPF, número de ca
 ## 5 Por que o login não diz que você errou o e-mail ou senha ?
 
 Para não dar dicas para o possível invasor. Se o sistema disser "e-mail não encontrado" o atacante já sabe que aquele e-mail não tem conta e vai testar outros. Se disser "senha incorreta", o atacante confirma que o e-mail existe na base, e pode tentar adivinhar a senha daquela conta. Mensagens genéricas como "E-mail ou senha inválidos" protegem a privacidade dos usuários que são cadastrados.
+
+1. Qual a diferença entre hash e criptografia?
+A criptografia permite recuperar a informação original por meio de uma chave específica. Já o hash transforma os dados em uma sequência de caracteres que funciona como uma assinatura digital, sem permitir que o conteúdo original seja recuperado.
+
+2. Por que a senha não fica armazenada em texto puro ou criptografada?
+Guardar a senha em texto puro é perigoso, pois, se o banco de dados for invadido, todas as senhas poderão ser visualizadas. A criptografia também apresenta riscos caso a chave seja descoberta. Por isso, utiliza-se o hash, já que o sistema precisa apenas verificar se a senha digitada corresponde à armazenada.
+
+3. O que o salt resolve?
+O salt é um valor aleatório acrescentado à senha antes de gerar o hash. Ele impede que senhas iguais produzam o mesmo resultado e dificulta ataques que utilizam tabelas de hashes já calculados.
+
+4. O que deve e o que não deve estar dentro do token?
+O token pode conter informações necessárias para identificar o usuário e definir suas permissões, como id, perfil e o tempo de validade (iat e exp). Informações confidenciais, como senha, CPF, telefone e endereço, não devem ser incluídas, pois o conteúdo do JWT pode ser decodificado e visualizado.
+
+5. Por que o login não informa se o erro foi no e-mail ou na senha?
+Essa medida protege os dados dos usuários e evita que pessoas mal-intencionadas descubram quais e-mails estão registrados no sistema. Utilizar uma mensagem geral, como “e-mail ou senha inválidos”, dificulta a identificação de contas existentes.
