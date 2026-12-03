@@ -3,7 +3,7 @@ import Produto from "../models/Produto.js";
 import Pedido from "../models/Pedido.js";
 import { buscarProduto } from "../dados/cardapio.js";
 import * as repositorio from "../repositories/pedidoArquivoRepository.js";
-import { ErroValidacao, ErroNaoEncontrado } from "../erros.js";
+import { ErroValidacao, ErroNaoEncontrado, ErroSemPermissao } from "../erros.js";
 
 // Os status que um pedido pode ter, na ordem
 const STATUS = ["recebido", "em preparo", "saiu para entrega", "entregue", "cancelado"];
@@ -12,31 +12,34 @@ const STATUS = ["recebido", "em preparo", "saiu para entrega", "entregue", "canc
 function produtoDoCardapio(id) {
     const dados = buscarProduto(Number(id));
     if (!dados) {
-    throw new ErroValidacao(`prato ${id} não existe`);
+        throw new ErroValidacao(`prato ${id} não existe`);
     }
     return new Produto(dados.id, dados.nome, dados.preco, dados.estoque, dados.ativo);
 }
 
-// Cria o pedido, valida e grava
-export async function criarPedido({ cliente, bairro, hora, itens }) {
+// Cria o pedido, valida e grava (vinculando ao usuario logado)
+export async function criarPedido({ cliente, bairro, hora, itens }, usuario) {
     if (!cliente) {
-    throw new ErroValidacao("informe o nome do cliente");
+        throw new ErroValidacao("informe o nome do cliente");
     }
     if (!Array.isArray(itens) || itens.length === 0) {
-    throw new ErroValidacao("o pedido precisa de pelo menos um item");
+        throw new ErroValidacao("o pedido precisa de pelo menos um item");
     }
     const pedido = new Pedido(bairro, hora);
     for (const item of itens) {
-    pedido.adicionarItem(produtoDoCardapio(item.id), item.qtd);
+        pedido.adicionarItem(produtoDoCardapio(item.id), item.qtd);
     }
-    return repositorio.salvar({ cliente, ...pedido.paraObjeto() });
+    return repositorio.salvar({ cliente, usuarioId: usuario.id, ...pedido.paraObjeto() });
 }
 
 // Um pedido pelo número
-export async function buscarPedido(id) {
+export async function buscarPedido(id, usuario) {
     const pedido = await repositorio.buscarPorId(id);
     if (!pedido) {
-    throw new ErroNaoEncontrado(`pedido ${id} não existe`);
+        throw new ErroNaoEncontrado(`pedido ${id} não existe`);
+    }
+    if (usuario && usuario.perfil === "cliente" && pedido.usuarioId !== usuario.id) {
+        throw new ErroSemPermissao("você só pode consultar os seus próprios pedidos");
     }
     return pedido;
 }
@@ -44,11 +47,11 @@ export async function buscarPedido(id) {
 // A cozinha muda só o status
 export async function mudarStatus(id, status) {
     if (!STATUS.includes(status)) {
-    throw new ErroValidacao(`status inválido. Use um destes: ${STATUS.join(", ")}`);
+        throw new ErroValidacao(`status inválido. Use um destes: ${STATUS.join(", ")}`);
     }
     const pedido = await repositorio.atualizarStatus(id, status);
     if (!pedido) {
-    throw new ErroNaoEncontrado(`pedido ${id} não existe`);
+        throw new ErroNaoEncontrado(`pedido ${id} não existe`);
     }
     return pedido;
 }
