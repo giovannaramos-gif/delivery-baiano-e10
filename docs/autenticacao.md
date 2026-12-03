@@ -42,3 +42,17 @@ No token (payload) vão apenas dados básicos para identificar quem está acessa
 
 ### 5. Por que o login não diz se você errou o e-mail ou a senha?
 Para não confirmar a um invasor quais e-mails estão cadastrados no sistema. Se o erro disser "senha incorreta", o atacante já sabe que aquele e-mail tem conta ativa e foca em tentar adivinhar a senha. A mensagem genérica "e-mail ou senha inválidos" evita esse vazamento de informação.
+1. Qual a diferença entre hash e criptografia?
+A criptografia permite recuperar a informação original por meio de uma chave específica. Já o hash transforma os dados em uma sequência de caracteres que funciona como uma assinatura digital, sem permitir que o conteúdo original seja recuperado.
+
+2. Por que a senha não fica armazenada em texto puro ou criptografada?
+Guardar a senha em texto puro é perigoso, pois, se o banco de dados for invadido, todas as senhas poderão ser visualizadas. A criptografia também apresenta riscos caso a chave seja descoberta. Por isso, utiliza-se o hash, já que o sistema precisa apenas verificar se a senha digitada corresponde à armazenada.
+
+3. O que o salt resolve?
+O salt é um valor aleatório acrescentado à senha antes de gerar o hash. Ele impede que senhas iguais produzam o mesmo resultado e dificulta ataques que utilizam tabelas de hashes já calculados.
+
+4. O que deve e o que não deve estar dentro do token?
+O token pode conter informações necessárias para identificar o usuário e definir suas permissões, como id, perfil e o tempo de validade (iat e exp). Informações confidenciais, como senha, CPF, telefone e endereço, não devem ser incluídas, pois o conteúdo do JWT pode ser decodificado e visualizado.
+
+5. Por que o login não informa se o erro foi no e-mail ou na senha?
+Essa medida protege os dados dos usuários e evita que pessoas mal-intencionadas descubram quais e-mails estão registrados no sistema. Utilizar uma mensagem geral, como “e-mail ou senha inválidos”, dificulta a identificação de contas existentes.
