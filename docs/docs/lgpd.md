@@ -67,3 +67,35 @@ A gente controla o acesso usando token JWT e dividindo os usuários em três per
 * **Bloqueio de acesso indevido:** A API só devolve os dados estritamente necessários e barra qualquer tentativa de acesso sem login (`401`) ou sem permissão (`403`).
 
 * **Minimização e Isolamento:** A API retorna apenas os campos estritamente necessários para cada operação e bloqueia acessos não autenticados (`401`) ou sem permissão (`403`).
+
+* Inventário de Dados Pessoais (LGPD) — Delivery Baiano
+
+Responsável: Júlio César
+
+Este documento apresenta um levantamento dos dados pessoais utilizados pela API do Delivery Baiano, explicando como são coletados, onde ficam armazenados, para quais objetivos são utilizados, quais perfis podem acessá-los e quais recursos de segurança são aplicados, seguindo as diretrizes da Lei Geral de Proteção de Dados (Lei nº 13.709/2018).
+
+1. Informações Pessoais Utilizadas
+
+Informação	Forma de coleta	Local de armazenamento	Objetivo do uso	Base legal
+Nome	Registro da conta e realização de pedidos	Arquivos JSON de clientes e pedidos	Reconhecer o consumidor e identificar o destinatário da entrega	Execução de contrato / Procedimentos preliminares
+E-mail	Criação de conta e acesso ao sistema (POST /auth/cadastro, POST /auth/login)	Arquivo JSON de usuários	Identificar o usuário e permitir sua autenticação	Execução de contrato
+Senha (senhaHash)	Informada durante o cadastro e login	Arquivo JSON de usuários, armazenada em formato hash	Verificar a identidade do usuário durante o acesso	Execução de contrato
+Telefone	Informado no momento do cadastro	Arquivo JSON de usuários	Facilitar a comunicação com o cliente em situações relacionadas ao pedido	Execução de contrato
+Bairro	Preenchimento das informações do pedido (POST /pedidos)	Arquivo JSON de pedidos	Auxiliar na definição da entrega e na localização do endereço	Execução de contrato
+Identificador do usuário (usuarioId)	Criado automaticamente durante o registro	Arquivos JSON de usuários e pedidos	Associar cada pedido à conta responsável e controlar as permissões de acesso	Execução de contrato / Legítimo interesse
+
+2. Permissões de Acesso Conforme o Perfil
+
+A aplicação utiliza tokens JWT para autenticar os usuários e um sistema de permissões que separa os acessos em três categorias: cliente, cozinha e admin.
+
+* Cliente: Pode consultar suas próprias informações por meio da rota GET /auth/eu e acompanhar somente os pedidos associados à sua conta. Não possui autorização para consultar pedidos de terceiros ou modificar seus respectivos status.
+* Cozinha: Pode consultar os pedidos recebidos e atualizar as etapas de preparação e entrega por meio da rota PATCH /pedidos/:id/status. Não tem permissão para acessar senhas ou informações administrativas.
+* Administrador (admin): Conta com permissões de gerenciamento, podendo administrar pedidos, monitorar o andamento das operações e consultar relatórios do sistema.
+
+3. Recursos e Procedimentos de Segurança
+
+* Armazenamento protegido de senhas: Nenhuma senha é salva em formato legível. Antes do armazenamento, os dados passam pelo processo de geração de hash utilizando a biblioteca bcrypt, com custo 10. Além disso, o campo senhaHash é retirado das informações enviadas nas respostas da API.
+* Segurança das configurações: As informações confidenciais utilizadas na autenticação, como JWT_SEGREDO e JWT_VALIDADE, são mantidas em variáveis de ambiente no arquivo .env, que é excluído do controle de versões por meio do .gitignore.
+* Verificação dos dados recebidos: O sistema conta com mecanismos de validação implementados em validar.js, responsáveis por conferir os formatos e os tipos de informações enviados antes de seu processamento e armazenamento.
+* Restrição e proteção das informações: A API disponibiliza somente os dados necessários para cada funcionalidade. Também impede solicitações feitas sem autenticação, retornando o código 401, e bloqueia operações realizadas por usuários sem autorização adequada, utilizando o código 403.
+* 
