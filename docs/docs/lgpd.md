@@ -99,3 +99,35 @@ A aplicação utiliza tokens JWT para autenticar os usuários e um sistema de pe
 * Verificação dos dados recebidos: O sistema conta com mecanismos de validação implementados em validar.js, responsáveis por conferir os formatos e os tipos de informações enviados antes de seu processamento e armazenamento.
 * Restrição e proteção das informações: A API disponibiliza somente os dados necessários para cada funcionalidade. Também impede solicitações feitas sem autenticação, retornando o código 401, e bloqueia operações realizadas por usuários sem autorização adequada, utilizando o código 403.
 * 
+
+Rebeca Santana
+
+Inventário de Dados Pessoais (LGPD) — Delivery Baiano
+
+Este documento apresenta os dados pessoais utilizados pela API do Delivery Baiano, explicando como são coletados, armazenados, para que são utilizados, quais perfis podem acessá-los e quais recursos de segurança são aplicados, seguindo as diretrizes da Lei Geral de Proteção de Dados (Lei nº 13.709/2018).
+
+1. Dados Pessoais Coletados
+
+Dado	Forma de coleta	Local de armazenamento	Objetivo	Base Legal
+Nome	Registro de usuário e realização de pedido	Arquivos JSON de usuários e pedidos	Identificar o consumidor na plataforma e no processo de entrega	Execução de contrato / Procedimentos preliminares
+E-mail	Cadastro e autenticação (POST /auth/cadastro, POST /auth/login)	Arquivo JSON de usuários	Identificar o usuário de forma exclusiva e permitir o acesso à conta	Execução de contrato
+Senha (senhaHash)	Informada durante o cadastro e login	Arquivo JSON de usuários, armazenada somente como hash	Verificar a identidade do usuário com segurança	Execução de contrato
+Telefone	Cadastro do cliente	Arquivo JSON de usuários	Entrar em contato com o consumidor em situações relacionadas ao pedido	Execução de contrato
+Bairro	Informado ao registrar um pedido (POST /pedidos)	Arquivo JSON de pedidos	Organizar a entrega e calcular os custos de deslocamento	Execução de contrato
+Identificador do usuário (usuarioId)	Criado automaticamente durante o cadastro e associado ao pedido	Arquivos JSON de usuários e pedidos	Relacionar cada pedido ao seu responsável e garantir o controle de acesso	Execução de contrato / Legítimo interesse
+
+2. Permissões de Acesso por Perfil
+
+A API utiliza tokens JWT para autenticação e define as permissões de acordo com os níveis de usuário: cliente, cozinha e admin.
+
+* cliente: Pode consultar seus próprios dados por meio da rota GET /auth/eu e visualizar os pedidos associados ao seu usuarioId. Não possui permissão para acessar pedidos de terceiros ou modificar o status dos pedidos.
+* cozinha: Pode consultar os pedidos recebidos e alterar as etapas de preparo e entrega utilizando PATCH /pedidos/:id/status. Não tem acesso às senhas dos usuários nem às informações administrativas.
+* admin: Conta com permissões administrativas para gerenciar pedidos, verificar o andamento das entregas e consultar relatórios relacionados à operação.
+
+3. Recursos Técnicos de Segurança
+
+* Armazenamento seguro de senhas: As senhas não são gravadas nem disponibilizadas em formato legível. Antes de serem armazenadas, passam pelo algoritmo bcrypt, com custo 10, que gera um hash. O campo senhaHash também é retirado das respostas enviadas pela API.
+* Proteção de informações secretas: A chave utilizada para assinar os tokens (JWT_SEGREDO) e o período de validade (JWT_VALIDADE) são configurados em variáveis de ambiente no arquivo .env. Esse arquivo é protegido contra envio ao repositório por meio do .gitignore.
+* Verificação dos dados recebidos: Os middlewares de validação, como validar.js, conferem os formatos e os campos obrigatórios antes de encaminhar as informações para as camadas de serviço e persistência.
+* Restrição e separação de dados: Cada operação disponibiliza somente as informações necessárias. O sistema também impede requisições sem autenticação, retornando o código 401, e bloqueia usuários que não possuem autorização, utilizando o código 403.
+* 
