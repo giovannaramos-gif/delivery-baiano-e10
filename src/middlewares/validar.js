@@ -2,7 +2,8 @@
 import { ErroValidacao } from "../erros.js";
 
 export function validarCadastro(req, res, next) {
-  const { nome, email, senha } = req.body ?? {};
+  const corpo = req.body ?? {};
+  const { nome, email, telefone, senha } = corpo;
   if (typeof nome !== "string" || nome.trim().length < 2) {
     throw new ErroValidacao("nome é obrigatório (mínimo 2 caracteres)");
   }
@@ -12,6 +13,17 @@ export function validarCadastro(req, res, next) {
   if (typeof senha !== "string" || senha.length < 8) {
     throw new ErroValidacao("a senha precisa de pelo menos 8 caracteres");
   }
+  if (corpo.aceitouPrivacidade !== true) {
+    throw new ErroValidacao("para criar a conta, aceite o aviso de privacidade");
+  }
+
+  req.body = {
+    nome,
+    email,
+    telefone: telefone || undefined,
+    senha: corpo.senha,
+    aceitouPrivacidade: true,
+  };
   next();
 }
 
