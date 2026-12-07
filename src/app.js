@@ -6,6 +6,7 @@ import rotasPedidos from "./rotas/pedidos.js";
 import { ErroValidacao, ErroNaoEncontrado } from "./erros.js";
 import rotasAuth from "./rotas/auth.js";
 import { ErroValidacao, ErroNaoEncontrado, ErroNaoAutenticado, ErroSemPermissao } from "./erros.js";
+import { auditar } from "./middlewares/auditar.js";
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.use((req, res, next) => {
 });
 
 // 2. O corpo em JSON vira objeto no req.body
+app.use(auditar);
 app.use(express.json());
 
 // 3. As páginas da pasta public
