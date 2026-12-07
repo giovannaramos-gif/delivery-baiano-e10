@@ -7,36 +7,37 @@ import { ErroValidacao, ErroNaoAutenticado } from "../erros.js";
 
 const CUSTO = 10; // 2 elevado a 10 voltas no bcrypt
 const PERFIS = ["cliente", "cozinha", "admin"];
+const VERSAO_AVISO = "2026-12-04";
 
 // A senhaHash nunca sai da API
 function semSenha({ senhaHash, ...usuario }) {
-    return usuario;
+  return usuario;
 }
 
-// Cria a conta: por padrão cliente, mas aceita cozinha/admin pelo script, a senha vira hash
-export async function cadastrar({ nome, email, telefone, senha }, perfil = "cliente") {
-    if (!PERFIS.includes(perfil)) {
-        throw new ErroValidacao("perfil inválido");
-    }
-    if (!nome || !email) {
-        throw new ErroValidacao("informe nome e e-mail");
-    }
-    if (typeof senha !== "string" || senha.length < 8) {
-        throw new ErroValidacao("a senha precisa de pelo menos 8 caracteres");
-    }
-    if (await repositorio.buscarPorEmail(email)) {
-        throw new ErroValidacao("e-mail já cadastrado");
-    }
-    const senhaHash = await bcrypt.hash(senha, CUSTO);
-    const usuario = await repositorio.salvar({
-        nome,
-        email,
-        telefone,
-        senhaHash,
-        perfil,
-    });
-    return semSenha(usuario);
+// Cria a conta: por padrão cliente, mas aceita cozinha/admin pelo script. A senha vira hash
+export async function cadastrar({ nome, email, telefone, senha, aceitouPrivacidade }, perfil = "cliente") {
+  if (!PERFIS.includes(perfil)) {
+    throw new ErroValidacao("perfil inválido");
+  }
+  if (!nome || !email) {
+    throw new ErroValidacao("informe nome e e-mail");
+  }
+  if (typeof senha !== "string" || senha.length < 8) {
+    throw new ErroValidacao("a senha precisa de pelo menos 8 caracteres");
+  }
+  if (await repositorio.buscarPorEmail(email)) {
+    throw new ErroValidacao("e-mail já cadastrado");
+  }
+
+  const senhaHash = await bcrypt.hash(senha, CUSTO);
+  const consentimento = aceitouPrivacidade
+    ? { versao: VERSAO_AVISO, em: new Date().toISOString() }
+    : null;
+  const usuario = await repositorio.salvar({ nome, email, telefone, senhaHash, perfil, consentimento });
+  return semSenha(usuario);
+
 }
+
 
 // Confere e-mail e senha e devolve o token
 export async function entrar({ email, senha }) {
