@@ -37,3 +37,16 @@ export async function salvar(dados) {
     await fs.writeFile(ARQUIVO, JSON.stringify(usuarios, null, 2));
     return novo;
 }
+
+export async function anonimizar(id) {
+  const usuarios = await listar();
+  const usuario = usuarios.find((u) => u.id === id);
+  if (!usuario) return;
+  usuario.nome = "Cliente removido";
+  usuario.email = null;
+  usuario.telefone = null;
+  delete usuario.senhaHash;
+  delete usuario.consentimento;
+  usuario.removidoEm = new Date().toISOString();
+  await fs.writeFile(ARQUIVO, JSON.stringify(usuarios, null, 2), "utf-8");
+}
