@@ -55,3 +55,12 @@ export async function mudarStatus(id, status) {
     }
     return pedido;
 }
+
+export async function listarTodos() {
+  return await repositorio.listarTodos();
+}
+
+export async function listarPorUsuario(usuarioId) {
+  const todos = await repositorio.listarTodos();
+  return todos.filter((pedido) => pedido.usuarioId === usuarioId);
+}
