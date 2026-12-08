@@ -1,4 +1,5 @@
 // POST /auth/cadastro
+import * as servico from "../services/authService.js";
 export async function cadastro(req, res) {
   const usuario = await servico.cadastrar(req.body ?? {});
   res.status(201).json(usuario);
