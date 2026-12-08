@@ -17,6 +17,26 @@ router.post("/", autenticar, autorizar("cliente"), validarPedido, async (req, re
   }
 });
 
+// Fila da cozinha (e admin):
+router.get("/", autenticar, autorizar("cozinha", "admin"), async (req, res, next) => {
+  try {
+    const pedidos = await pedidoService.listarTodos();
+    res.json(pedidos);
+  } catch (erro) {
+    next(erro);
+  }
+});
+
+// Pedidos do próprio cliente logado:
+router.get("/meus", autenticar, autorizar("cliente"), async (req, res, next) => {
+  try {
+    const pedidos = await pedidoService.listarPorUsuario(req.usuario.id);
+    res.json(pedidos);
+  } catch (erro) {
+    next(erro);
+  }
+});
+
 // Cliente vê apenas o próprio pedido; cozinha e admin veem qualquer um
 router.get("/:id", autenticar, async (req, res, next) => {
   try {

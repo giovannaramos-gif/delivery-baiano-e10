@@ -25,7 +25,7 @@ app.use(express.static(path.join(import.meta.dirname, "..", "public")));
 
 // 4. As rotas
 app.use(rotasProdutos);
-app.use(rotasPedidos);
+app.use("/pedidos", rotasPedidos);
 app.use(rotasAuth);
 app.use(rotasRelatorios);
 
