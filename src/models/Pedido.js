@@ -15,12 +15,12 @@ class Pedido {
     this.criadoEm = new Date();
   }
 
-  adicionarItem(produto, qtd) {
-    if (!produto.temEstoque(qtd)) {
-      throw new ErroValidacao(`preço inválido para ${nome}: ${preco}`);
-    }
-    this.#itens.push(new ItemPedido(produto, qtd));
+ adicionarItem(produto, qtd) {
+  if (!produto.temEstoque(qtd)) {
+    throw new ErroValidacao(`estoque insuficiente para ${produto.nome}`);
   }
+  this.#itens.push(new ItemPedido(produto, qtd));
+}
 
   // Devolve uma cópia: quem está fora não mexe na lista de verdade
   get itens() {
@@ -33,16 +33,16 @@ class Pedido {
 
   // Lança um erro com o motivo, se o pedido não pode seguir
   validar() {
-    if (regras.calcularTaxa(this.bairro) === 0) {
-      throw new ErroValidacao(`preço inválido para ${nome}: ${preco}`);
-    }
-    if (!regras.dentroDoHorario(this.hora)) {
-      throw new ErroValidacao(`preço inválido para ${nome}: ${preco}`);
-    }
-    if (this.subtotal() < regras.PEDIDO_MINIMO) {
-      throw new ErroValidacao("abaixo do mínimo de R$ 30,00 em itens");
-    }
+  if (regras.calcularTaxa(this.bairro) === 0) {
+    throw new ErroValidacao("bairro não atendido");
   }
+  if (!regras.dentroDoHorario(this.hora)) {
+    throw new ErroValidacao("pedido fora do horário de funcionamento");
+  }
+  if (this.subtotal() < regras.PEDIDO_MINIMO) {
+    throw new ErroValidacao("abaixo do mínimo de R$ 30,00 em itens");
+  }
+}
 
     // Um objeto simples, que o JSON consegue gravar: o JSON não enxerga o #itens
   paraObjeto() {
